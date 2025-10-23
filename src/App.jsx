@@ -1,35 +1,39 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import "./App.css";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [compyuter, setCompyuter] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetch("https://682858716b7628c52912ff44.mockapi.io/pc")
+      .then((response) => {
+        if (!response.ok) throw new Error("Yuklashda xatolik");
+        return response.json();
+      })
+      .then((data) => setCompyuter(data))
+      .catch((err) => setError(err))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <h1>Sahifa yuklanmoqda...</h1>;
+  if (error) return <h1>Xatolik yuz berdi: {error.message}</h1>;
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div>
+      <h1>Kompyuterlar</h1>
+      <div className="container">
+        {compyuter.map((l) => (
+          <div className="card" key={l.id}>
+            <img src={l.avatar} alt={l.name} />
+            <h2>{l.name}</h2>
+            <h3>{l.memory}</h3>
+            <h4>{l.cucly}</h4>
+            <h4>${l.price}</h4>
+          </div>
+        ))}
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    </div>
+  );
 }
-
-export default App
